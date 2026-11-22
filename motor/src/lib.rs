@@ -11,6 +11,7 @@
 //! 3. [`rust_code`]: de Rust-code maken.
 //! 4. [`bouwen::bouw`]: met de Rust-compiler een .exe maken.
 
+pub mod ai_hulp;
 pub mod beschrijf;
 pub mod bestand;
 pub mod bouwen;

@@ -11,7 +11,10 @@ Programmeertaal in gewone Nederlandse zinnen, gemaakt voor Jaap Wortel. Rust, zo
 
 ## De belangrijkste regels
 
-- GEEN AI in het programma (geen taalmodel, geen modelverbinding). Test `motor/tests/geen_ai.rs` controleert dat.
+- Vaste regels, geen AI in de taal zelf. ENIGE UITZONDERING (Jaap, 22 nov 2026: "doe maar die GPT Oss"): de AI-hulp in
+  `motor/src/ai_hulp.rs` (gpt-oss 20B via llama-server, alleen 127.0.0.1, geen internet, geen pakketten). Alleen als extra bij
+  Ctrl+E (niet begrepen of "kan nog niet"), alleen na Ja, elke zin eerst gecontroleerd met motor::lees, pas na Ja in de tekst.
+  `motor/tests/geen_ai.rs` controleert: nergens anders AI/verbindingen, en ai_hulp.rs praat alleen met 127.0.0.1.
 - Onbekende zin: niet gokken, één vraag of één ja/nee-voorstel. Tekst verandert pas na "ja".
 - Tegenstrijdige of niet-aansluitende zinnen: stoppen en vragen.
 - Alles toetsenbord en schermlezer: alleen gewone Windows-onderdelen (menubalk, EDIT, BUTTON, MessageBox).

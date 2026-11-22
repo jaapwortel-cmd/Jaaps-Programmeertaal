@@ -1,6 +1,13 @@
 ﻿Wijzigingen in Jaap's Programmeertaal
 =====================================
 
+AI-hulp op je eigen computer (22 november 2026)
+- Nieuw, als extra: snapt Ctrl+E je opdracht niet, of kan de taal iets nog niet, dan vraagt het programma of de
+  AI-hulp het mag proberen. De AI-hulp gebruikt het taalmodel gpt-oss 20B, helemaal op je eigen computer en zonder
+  internet. Elke zin die hij voorstelt wordt eerst door de taal gecontroleerd; pas na jouw ja komt hij in je programma.
+- De eerste vraag duurt ongeveer twee minuten (het model laden), daarna gaat het binnen ongeveer tien seconden.
+- Zonder het model op je computer merk je er niets van: alles werkt zoals altijd.
+
 Gesprek met de assistent (18 november 2026)
 - Nieuw: Ctrl+G (menu Programma), Gesprek met de assistent. Je praat in gewone zinnen over het programma
   dat je wilt maken. Zonder AI: vaste regels in motor/src/gesprek.rs.

@@ -1,5 +1,6 @@
-//! Controle: er wordt nergens AI, een taalmodel of een internetverbinding gebruikt.
-//! Deze test leest alle broncode en alle Cargo-bestanden van het project.
+//! Controle: er wordt geen AI-pakket en geen internetverbinding gebruikt. De enige uitzondering is de AI-hulp
+//! (Jaap, 22 nov 2026: "doe maar die GPT Oss"): alleen in motor/src/ai_hulp.rs, alleen met een model op de eigen
+//! computer, en alleen via 127.0.0.1. Deze test leest alle broncode en alle Cargo-bestanden van het project.
 
 use std::path::{Path, PathBuf};
 
@@ -43,6 +44,10 @@ fn geen_ai_en_geen_internet() {
     let deze = Path::new(file!()).file_name().unwrap();
     for pad in lijst {
         if pad.file_name() == Some(deze) {
+            continue;
+        }
+        // De AI-hulp: alleen hier mag een verbinding met de motor op deze computer (zie de test hieronder).
+        if pad.file_name().is_some_and(|n| n == "ai_hulp.rs") {
             continue;
         }
         let inhoud = std::fs::read_to_string(&pad).unwrap();
@@ -91,4 +96,15 @@ fn looptijd_gebruikt_alleen_windows_zelf() {
         }
     }
     assert!(!looptijd.contains("extern crate"));
+}
+
+/// De AI-hulp gebruikt alleen een model op de eigen computer: verbinding alleen met 127.0.0.1, geen adressen op internet.
+#[test]
+fn ai_hulp_blijft_op_deze_computer() {
+    let pad = project().join("motor").join("src").join("ai_hulp.rs");
+    let inhoud = std::fs::read_to_string(&pad).unwrap();
+    assert!(inhoud.contains("[127, 0, 0, 1]"), "De AI-hulp hoort alleen met 127.0.0.1 te praten.");
+    for verboden in ["http://", "https://", "api.openai", "api.anthropic", "huggingface", "UdpSocket", "0.0.0.0"] {
+        assert!(!inhoud.contains(verboden), "ai_hulp.rs bevat {}, en dat mag niet (alleen de eigen computer).", verboden);
+    }
 }

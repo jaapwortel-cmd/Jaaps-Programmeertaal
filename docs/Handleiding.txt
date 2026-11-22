@@ -5,7 +5,7 @@ Met Jaap's Programmeertaal maak je zelf een computerprogramma.
 Je schrijft gewone Nederlandse zinnen. Eén opdracht per regel.
 Je mag de zinnen typen of dicteren.
 
-Het programma gebruikt geen AI. Het kent alleen de zinnen die in deze handleiding staan.
+Het programma werkt met vaste regels en kent alleen de zinnen die in deze handleiding staan. Er is één extra: de AI-hulp op je eigen computer (hoofdstuk 20). Alles werkt ook zonder.
 Kent het een zin niet, dan gokt het niet. Het zegt wat het niet begrijpt en stelt je een vraag.
 
 Deze handleiding sluit je met Escape.
@@ -1029,7 +1029,9 @@ Eigen opdrachten leren: menu Help, Mijn eigen opdrachten. Eén per regel, links 
 rechts wat het programma al kent. Bijvoorbeeld:
   knal hem eruit = bouw een exe
 
-Geen AI: het programma kent vaste woorden per opdracht. Snapt het je niet, dan zegt het dat.
+Het programma kent vaste woorden per opdracht. Snapt het je niet, of kan de taal iets nog niet,
+dan zegt het dat. Staat de AI-hulp op je computer (zie hoofdstuk 20), dan vraagt het daarna of de
+AI-hulp het mag proberen.
 
 
 15. Een website maken
@@ -1190,3 +1192,31 @@ Handig om te zeggen:
 - Wat is een tekstvak?  Een korte uitleg.
 - Haal de knop weg.  De knop hoort er niet meer bij (en hij maakt het programma opnieuw).
 - Begin opnieuw.  De assistent vergeet het gesprek.
+
+
+20. De AI-hulp (op je eigen computer)
+-------------------------------------
+De AI-hulp is een extra. Alles in de taal werkt ook zonder. Hij gebruikt het taalmodel gpt-oss 20B,
+dat helemaal op je eigen computer draait, zonder internet. Niemand anders ziet wat je vraagt.
+
+Wanneer helpt hij?
+Geef je met Ctrl+E een opdracht die het programma niet snapt, of die de taal nog niet kan, dan vraagt
+het: Zal ik het de AI-hulp laten proberen? Kies Ja. Daarna:
+1. Je hoort een piepje. De AI-hulp gaat aan het werk. Je kunt intussen gewoon verder werken.
+2. De eerste keer duurt het ongeveer twee tot drie minuten: het model moet laden en de lijst met zinnen
+   lezen. Daarna gaat het veel sneller, vaak binnen tien seconden, tot je de editor sluit.
+3. Elke zin die de AI-hulp voorstelt, controleert het programma eerst zelf. Klopt er iets niet, dan
+   probeert de AI-hulp het nog één keer. Klopt het dan nog niet, dan zegt het programma dat eerlijk.
+4. Je hoort weer een piepje en krijgt het voorstel te lezen. Pas als je Ja zegt, komen de zinnen in
+   je programma, onder de regel waar je stond.
+
+Wat is er nodig?
+- Het programma llama.cpp (llama-server.exe) en het model gpt-oss-20b-MXFP4.gguf (ongeveer 12 GB).
+  Het programma zoekt ze in de map AI-hulp in %LOCALAPPDATA%\Jaaps Programmeertaal, of in de map
+  LokaleAI in je gebruikersmap (llama-cpu en modellen).
+- Ongeveer 12 GB werkgeheugen terwijl de AI-hulp werkt. Sluit de editor, dan stopt de AI-hulp ook
+  en komt het geheugen weer vrij.
+- Staan ze er niet, dan merk je niets van de AI-hulp: alles werkt dan zoals altijd.
+
+Eerlijk: de AI-hulp is slim, maar maakt soms fouten. Daarom controleert het programma alles en
+verandert er niets zonder jouw ja.

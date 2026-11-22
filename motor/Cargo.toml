@@ -1,6 +1,6 @@
 [package]
 name = "motor"
-description = "De motor van Jaap's Programmeertaal: leest Nederlandse zinnen, controleert ze en voert ze uit. Zonder AI."
+description = "De motor van Jaap's Programmeertaal: leest Nederlandse zinnen, controleert ze en voert ze uit. Vaste regels; de AI-hulp (ai_hulp.rs) gebruikt alleen een model op de eigen computer."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

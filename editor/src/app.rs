@@ -83,6 +83,8 @@ enum Klaar {
     Probeer(Result<String, String>),
     Exe(Result<(PathBuf, bouwen::Verslag), String>),
     Installatie(Result<(PathBuf, bouwen::Verslag), String>),
+    /// De AI-hulp is klaar: de wens, en wat de hulp ervan maakte.
+    Ai(String, Result<motor::ai_hulp::Uitkomst, String>),
 }
 
 static KLAAR: Mutex<Option<Klaar>> = Mutex::new(None);
@@ -967,6 +969,7 @@ fn klus_klaar() {
             zet_meldingen(&e);
             melding(&format!("Het installatiebestand is niet gemaakt. {}", e.lines().next().unwrap_or("")), MB_ICONERROR);
         }
+        Klaar::Ai(wens, uitkomst) => ai_klaar(&wens, uitkomst),
         Klaar::Uitvoeren(Err(e)) | Klaar::Probeer(Err(e)) | Klaar::Exe(Err(e)) => {
             zet_meldingen(&e);
             melding(
@@ -1321,6 +1324,8 @@ unsafe extern "system" fn hoofd_proc(h: HWND, m: u32, wp: usize, lp: isize) -> i
             0
         }
         WM_DESTROY => {
+            // De AI-hulp stoppen, zodat hij geen werkgeheugen blijft gebruiken.
+            motor::ai_hulp::stop_motor();
             PostQuitMessage(0);
             0
         }
@@ -1743,6 +1748,7 @@ fn behandel_antwoord(zin: &str, antwoord: motor::opdrachten::Antwoord) {
                 SetFocus(o.lijst);
             }
         }
+        Antwoord::Editor(Begrip::Onbekend) if biedt_ai_aan(zin, "Dat snap ik niet met mijn vaste regels.") => {}
         Antwoord::Editor(Begrip::Onbekend) => {
             vul_lijst_zoek("");
             melding(
@@ -1772,10 +1778,88 @@ fn behandel_antwoord(zin: &str, antwoord: motor::opdrachten::Antwoord) {
                 SendMessageW(o.vak, EM_SETSEL, 0, -1);
             }
         }
+        Antwoord::Taal(Voorstel::NogNiet(uitleg)) if biedt_ai_aan(zin, &uitleg) => {}
         Antwoord::Taal(Voorstel::NogNiet(uitleg)) => {
             if melding(&format!("{}\n\nZal ik het op je wensenlijst zetten?", uitleg), MB_YESNO | MB_ICONQUESTION) == IDYES {
                 zet_op_wensenlijst(zin);
             }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ AI-hulp (gpt-oss op deze computer)
+
+/// Biedt de AI-hulp aan als de vaste regels iets niet snappen of de taal iets nog niet kan. Geeft true als het
+/// verzoek nu door de AI-hulp wordt behandeld (of als Jaap Nee zei en er verder niets hoeft te gebeuren).
+/// Zonder de AI-hulp op deze computer: false, dan gaat alles zoals altijd.
+fn biedt_ai_aan(zin: &str, waarom: &str) -> bool {
+    let Some(b) = motor::ai_hulp::zoek_bestanden() else { return false };
+    let vraag = format!(
+        "{}\n\nZal ik het de AI-hulp laten proberen? De AI-hulp werkt helemaal op je eigen computer, zonder internet. \
+Het duurt ongeveer een halve minuut tot een paar minuten; de eerste keer langer, omdat het model ({:.0} GB) moet laden. \
+Je krijgt eerst te horen wat hij voorstelt. Pas als je Ja zegt, komt het in je programma.\n\n\
+Kies Nee voor de gewone keuzes (anders zeggen, of op je wensenlijst zetten).",
+        waarom.trim(),
+        motor::ai_hulp::grootte_gb(&b.model)
+    );
+    if melding(&vraag, MB_YESNO | MB_ICONQUESTION) != IDYES {
+        return false;
+    }
+    let wens = zin.trim().to_string();
+    let programma = editor_tekst();
+    let w2 = wens.clone();
+    if start_klus(move || Klaar::Ai(w2.clone(), motor::ai_hulp::vraag(&b, &w2, &programma))) {
+        sluit_opdrachtvenster();
+        zet_meldingen(&format!(
+            "De AI-hulp denkt na over: {}. Dat kan een paar minuten duren. Je hoort een piepje en krijgt een melding als hij klaar is. Je kunt intussen gewoon verder werken.",
+            wens
+        ));
+    }
+    true
+}
+
+/// De AI-hulp is klaar: laat zien wat hij voorstelt en vraag of het erin mag.
+fn ai_klaar(wens: &str, uitkomst: Result<motor::ai_hulp::Uitkomst, String>) {
+    use motor::ai_hulp::Uitkomst;
+    unsafe {
+        MessageBeep(0xFFFF_FFFF);
+    }
+    match uitkomst {
+        Ok(Uitkomst::Regels(regels)) => {
+            let (regel, _) = huidige_regel();
+            let vraag = format!(
+                "De AI-hulp stelt dit voor bij: {}.\nIk heb de zinnen gecontroleerd: ze kloppen volgens de taal.\n\nZal ik dit in je programma zetten, onder regel {}?\n\n{}",
+                wens,
+                regel,
+                regels.join("\n")
+            );
+            if melding(&vraag, MB_YESNO | MB_ICONQUESTION) == IDYES {
+                voeg_regels_toe(&regels);
+            } else {
+                zet_meldingen("Niets veranderd. Het voorstel van de AI-hulp is niet in je programma gezet.");
+            }
+        }
+        Ok(Uitkomst::KanNiet(reden)) => {
+            let tekst = format!("De AI-hulp zegt dat dit niet kan met de zinnen van de taal: {}", reden);
+            zet_meldingen(&tekst);
+            if melding(&format!("{}\n\nZal ik het op je wensenlijst zetten?", tekst), MB_YESNO | MB_ICONQUESTION) == IDYES {
+                zet_op_wensenlijst(wens);
+            }
+        }
+        Ok(Uitkomst::KloptNiet { regels, fouten }) => {
+            let tekst = format!(
+                "De AI-hulp probeerde het twee keer, maar zijn zinnen klopten niet volgens de taal. Ik zet ze daarom niet in je programma.\n\nZijn zinnen:\n{}\n\nWat er niet klopte:\n{}",
+                regels.join("\n"),
+                fouten.join("\n")
+            );
+            zet_meldingen(&tekst);
+            if melding(&format!("{}\n\nZal ik je wens op je wensenlijst zetten?", tekst), MB_YESNO | MB_ICONINFORMATION) == IDYES {
+                zet_op_wensenlijst(wens);
+            }
+        }
+        Err(e) => {
+            zet_meldingen(&e);
+            melding(&format!("De AI-hulp lukte niet. {}", e), MB_ICONERROR);
         }
     }
 }

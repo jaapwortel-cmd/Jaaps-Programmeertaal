@@ -2,7 +2,7 @@
 
 Programmeren met gewone Nederlandse zinnen. Je typt of dicteert zinnen, en het programma maakt er een echt Windows-programma van. Ook een installatiebestand, met een eigen licentie als je dat wilt.
 
-**Er zit geen AI in.** Het programma werkt alleen met vaste regels die erin gebouwd zijn. Kent het een zin niet, dan gokt het niet. Het zegt wat het niet begrijpt en stelt één vraag. Of het doet één voorstel waar je ja of nee op zegt.
+**De taal werkt met vaste regels die erin gebouwd zijn.** Een AI-hulp is een extra (sinds 22 november 2026): het taalmodel gpt-oss draait helemaal op je eigen computer, zonder internet, en wat het voorstelt wordt eerst door de taal gecontroleerd (zie hoofdstuk 10d). Kent het een zin niet, dan gokt het niet. Het zegt wat het niet begrijpt en stelt één vraag. Of het doet één voorstel waar je ja of nee op zegt.
 
 Dit is versie 0.1.0, een **proefversie**.
 
@@ -281,6 +281,10 @@ In de editor: **Ctrl+E** om in gewone woorden te zeggen wat je wilt ("maak er ee
 ## 10c. Gesprek met de assistent
 
 In de editor: **Ctrl+G** om gewoon te praten over het programma dat je wilt maken. De assistent ziet het verschil tussen een vraag, een idee, een uitleg en een opdracht, onthoudt het gesprek ("die knop", "maak dat groter", "ga maar verder"), herstelt dicteerfouten ("tekstpak" = tekstvak), stelt één vraag tegelijk en vertelt wat hij denkt dat je bedoelt. Zeg je "ja" of "ga maar verder", dan schrijft hij de zinnen in de editor en start hij het programma (F5). Wat de taal nog niet kan, staat eerlijk als opmerking in het programma. Zonder AI: `motor/src/gesprek.rs`, proeven in `motor/tests/gesprek.rs` (de vijf testvoorbeelden uit het ontwerp, en gemaakte programma's worden echt gebouwd).
+
+## 10d. De AI-hulp (op je eigen computer)
+
+Snapt Ctrl+E een opdracht niet, of kan de taal iets nog niet, dan vraagt de editor of de **AI-hulp** het mag proberen. Die gebruikt het taalmodel **gpt-oss 20B** met llama.cpp, helemaal op je eigen computer (alleen via 127.0.0.1, geen internet). Elke voorgestelde zin wordt eerst gecontroleerd met de taal zelf (`motor::lees`); klopt iets niet, dan krijgt het model de fout één keer terug. Pas na "ja" komen de zinnen in je programma. Gemeten op Jaaps laptop (i7, 16 GB, geen aparte videokaart): de eerste vraag ruim 2 minuten (model laden en de zinnenlijst lezen), een volgende vraag ongeveer 7 seconden. Code: `motor/src/ai_hulp.rs`, proeven in `motor/tests/ai_hulp.rs` (de echte proef met `--ignored`). Nodig: `llama-server.exe` en `gpt-oss-20b-MXFP4.gguf` in `%LOCALAPPDATA%\Jaaps Programmeertaal\AI-hulp` of `%USERPROFILE%\LokaleAI` (llama-cpu en modellen). Zonder die bestanden merk je niets van de AI-hulp.
 
 ## 11. Wat nog niet werkt
 
